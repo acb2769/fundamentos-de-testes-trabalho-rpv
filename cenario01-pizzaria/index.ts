@@ -55,20 +55,73 @@ function calcularPedido(pedido: IPedido): IResultadoPedido {
     //
     // Passos sugeridos:
     // 1. Verificar se o pedido é válido (não vazio, dentro do limite de 5 pizzas)
-    // 2. Calcular o subtotal (somar quantidade × preço de cada pizza + borda se aplicável)
-    // 3. Verificar se o subtotal atinge o pedido mínimo (R$ 20,00)
-    // 4. Contar quantas pizzas G ou GG existem no pedido (soma das quantidades)
-    // 5. Se 2+ pizzas G/GG: desconto = 10% do subtotal
-    // 6. Calcular taxa de entrega: R$ 7,00 ou grátis se subtotal > R$ 80,00
-    // 7. Calcular valor total: subtotal - desconto + taxaEntrega
+    
+    //console.log (pedido.itens.length)
+   
+    if (pedido.itens.length === 0 || pedido.itens.reduce((total, item) => total + item.quantidade, 0) > 5) {
+        return {
+            subtotal: 0,
+            desconto: 0,
+            taxaEntrega: 0,
+            valorTotal: 0,
+            ehValido: false
+        }
+    } 
 
-    return {
-        subtotal: 0,
-        desconto: 0,
-        taxaEntrega: 0,
-        valorTotal: 0,
-        ehValido: false
+   
+
+    // 2. Calcular o subtotal (somar quantidade × preço de cada pizza + borda se aplicável)
+   
+    const pizzasDoPedido = pedido.itens.map(item => {
+        const pizza = cardapio.find(p => p.id === item.pizzaId)
+        return { ...item, pizza }
+    })
+    const subtotal = pizzasDoPedido.reduce((total, item) => {
+        if (!item.pizza) return total
+        const precoBase = item.pizza.preco * item.quantidade
+        const precoBorda = item.bordaRecheada ? 8 * item.quantidade : 0
+        return total + precoBase + precoBorda
+    }, 0)
+
+    // 3. Verificar se o subtotal atinge o pedido mínimo (R$ 20,00)  
+
+   if (subtotal < 20) {
+        return {
+            subtotal,
+            desconto: 0,
+            taxaEntrega: 0,
+            valorTotal: 0,
+            ehValido: false
+        }
     }
+    
+
+    // 4. Contar quantas pizzas G ou GG existem no pedido (soma das quantidades)
+    const pizzasGG = pedido.itens.reduce((total, item) => {
+        const pizza = cardapio.find(p => p.id === item.pizzaId)
+        return pizza && (pizza.tamanho === 'G' || pizza.tamanho === 'GG') ? total + item.quantidade : total
+    }, 0)
+
+    // 5. Se 2+ pizzas G/GG: desconto = 10% do subtotal
+    let desconto = 0;
+    if (pizzasGG >= 2) {
+        desconto = Math.round(subtotal * 0.10 * 100) / 100  
+    }
+   
+    // 6. Calcular taxa de entrega: R$ 7,00 ou grátis se subtotal > R$ 80,00
+    let taxaEntrega = subtotal > 80 ? 0 : 7.00
+    
+    // 7. Calcular valor total: subtotal - desconto + taxaEntrega
+    const valorTotal = Number((subtotal - desconto + taxaEntrega).toFixed(2));
+
+
+   return {
+       subtotal,
+       desconto,
+       taxaEntrega,
+       valorTotal,
+       ehValido: true
+   }
 }
 
 // ==================== TESTES ====================
