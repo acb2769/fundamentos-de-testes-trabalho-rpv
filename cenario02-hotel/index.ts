@@ -52,18 +52,45 @@ function calcularReserva(reserva: IReserva): IResultadoReserva {
     //
     // Passos sugeridos:
     // 1. Buscar o quarto pelo quartoId
+    const quarto = quartos.find(q => q.id === reserva.quartoId); 
+    
     // 2. Validar: quarto existe, noites entre 1-30, hóspedes dentro da capacidade
+    if (!quarto || reserva.noites < 1 || reserva.noites > 30 || reserva.hospedes > quarto.capacidade){
+        return {
+            valorDiaria: 0,
+            valorTotal: 0,
+            desconto: 0,
+            ehValida: false
+        }  
+    }
     // 3. Calcular valor da diária base (precoNoite do quarto)
+    let valorDiaria = quarto.precoNoite
+
     // 4. Se alta temporada (mes 12, 1 ou 2): diária *= 1.30
+    if (reserva.mes === 12 || reserva.mes === 1 || reserva.mes ===2){
+        valorDiaria = (1.3 * valorDiaria)
+    }
+
     // 5. Se 3+ noites: desconto = 10% sobre (diária × noites)
+    const valorReserva = (valorDiaria*reserva.noites);
+    let desconto = 0;
+    if (reserva.noites >= 3){
+        desconto = valorReserva*0.10
+    }
     // 6. Se café da manhã: adicionar R$ 30 por noite
+    let valorCafe = 0;
+    if (reserva.cafeDaManha === true){
+        valorCafe = 30 * reserva.noites
+    }
+
     // 7. Calcular valorTotal: (diária × noites) - desconto + (café × noites)
+    const valorTotal = valorReserva - desconto + valorCafe;
 
     return {
-        valorDiaria: 0,
-        valorTotal: 0,
-        desconto: 0,
-        ehValida: false
+        valorDiaria,
+        valorTotal,
+        desconto,
+        ehValida: true
     }
 }
 

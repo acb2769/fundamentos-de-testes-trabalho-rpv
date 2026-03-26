@@ -7,7 +7,7 @@ import { validar } from '../framework-teste'
 // 2. Pesos: P1 e P2 têm peso 1 | P3 e P4 têm peso 2
 // 3. Média ponderada: (P1×1 + P2×1 + P3×2 + P4×2) / 6
 // 4. Presença >= 75%: bônus de +0,5 na média
-// 5. Entregou todos os trabalhos: bônus de +1,0 na média
+// 5. Entregou todos os trabalhos: bônus de +1,0 na média 
 // 6. Nota máxima é 10 (bônus não ultrapassa 10)
 // 7. Média final >= 7: Aprovado
 // 8. Média final >= 5 e < 7: Recuperação
@@ -44,7 +44,7 @@ interface IResultadoAprovacao {
     ehValido: boolean
 }
 
-// ==================== DADOS ====================
+// ==================== DADOS ==================== 
 
 const alunos: IAluno[] = [
     { id: 1, nome: 'Lucas Oliveira', notas: { p1: 6, p2: 7, p3: 8, p4: 9 }, presenca: 80, entregouTrabalhos: true },
@@ -57,40 +57,99 @@ const alunos: IAluno[] = [
 
 // ==================== FUNÇÕES A IMPLEMENTAR ====================
 
-function calcularMedia(alunoId: number): IResultadoMedia {
     // TODO: Implementar a lógica seguindo as regras de negócio
     //
     // Passos sugeridos:
+
+    function calcularMedia(alunoId: number): IResultadoMedia {
+
     // 1. Buscar o aluno pelo id
-    // 2. Verificar se o aluno existe
+        const aluno = alunos.find(a => a.id === alunoId);
+
+    // 2. Verificar se o aluno existe        
+        if (!aluno) {
+            return {
+            media: 0,
+            bonus: 0,
+            mediaFinal: 0,
+            ehValido: false
+        }};
+
     // 3. Verificar se todas as notas estão entre 0 e 10
+        const { p1, p2, p3, p4 } = aluno.notas;
+        const notasSaoValidas = p1 >= 0 && p1 <= 10 && p2 >= 0 && p2 <= 10 && p3 >= 0 && p3 <= 10 && p4 >= 0 && p4 <= 10;
+        if (!notasSaoValidas) { 
+            return {
+            media: 0,
+            bonus: 0,
+            mediaFinal: 0,
+            ehValido: false            
+        }};
+
     // 4. Calcular a média ponderada: (P1×1 + P2×1 + P3×2 + P4×2) / 6
+        const media = (p1*1 + p2*1 + p3*2 + p4*2) / 6;
+
     // 5. Calcular bônus: presença >= 75% → +0.5 | entregou trabalhos → +1.0
-    // 6. Média final = média + bônus (máximo 10)
+        let bonus = 0;
+        if (aluno.presenca >= 75) { 
+            bonus = bonus + 0.5;
+        }
+        if ( aluno.entregouTrabalhos === true ) {
+            bonus = bonus + 1;
+        }
+
+    // 6. Média final = média + bônus (máximo 10)S
+        let mediaFinal = media + bonus;
+        if (mediaFinal > 10) {
+            mediaFinal = 10;
+        }
 
     return {
-        media: 0,
-        bonus: 0,
-        mediaFinal: 0,
-        ehValido: false
+        media,
+        bonus,
+        mediaFinal,
+        ehValido: true
     }
 }
 
-function verificarAprovacao(alunoId: number): IResultadoAprovacao {
     // TODO: Implementar a lógica seguindo as regras de negócio
     //
     // Passos sugeridos:
+    function verificarAprovacao(alunoId: number): IResultadoAprovacao {
+  
     // 1. Chamar calcularMedia(alunoId) para obter a média final
-    // 2. Se a média não é válida, retornar inválido
+    const resultado = calcularMedia(alunoId);
+    
+    // 2. Se a média não é válida, retornar inválido   
+    if (!resultado.ehValido){{
+        return {
+        situacao: '',
+        mediaFinal: 0,
+        ehValido: false
+    }      
+    }}
+
     // 3. Verificar a situação:
     //    - mediaFinal >= 7 → "aprovado"
     //    - mediaFinal >= 5 e < 7 → "recuperacao"
     //    - mediaFinal < 5 → "reprovado"
 
+    let situac: 'aprovado' | 'recuperacao' | 'reprovado' = "reprovado";
+    if ( resultado.mediaFinal >= 7) {
+        situac ='aprovado';
+    }
+        else if (resultado.mediaFinal < 7 && resultado.mediaFinal >= 5) {
+            situac = 'recuperacao';        
+        }
+    else {
+        situac = 'reprovado';
+    }
+        
+
     return {
-        situacao: '',
-        mediaFinal: 0,
-        ehValido: false
+        situacao: situac,
+        mediaFinal: resultado.mediaFinal,
+        ehValido: true
     }
 }
 
