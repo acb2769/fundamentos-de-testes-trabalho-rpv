@@ -115,3 +115,4 @@ Este comando roda os 3 cenários e exibe um relatório final com a sua nota.
 - A função deve retornar exatamente os campos definidos nas interfaces
 
 Bons estudos! 🚀
+"# fundamentos-de-testes-trabalho-rpv" 
